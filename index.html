@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বার্তা পাঠান</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background-color: #f0f4f3; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 450px; background: #fff; min-height: 100vh; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
+        .header { background-color: #0b4628; color: #ffffff; padding: 22px 20px; font-size: 15px; }
+        .form-body { padding: 25px 20px; }
+        h2 { margin-top: 0; color: #1b3b2b; font-size: 24px; margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #222; font-size: 15px; }
+        input[type="text"], input[type="tel"], textarea {
+            width: 100%; padding: 12px 15px; border: 1px solid #d1d5db; border-radius: 10px;
+            font-size: 15px; margin-bottom: 18px; outline: none; background: #fafafa;
+        }
+        input:focus, textarea:focus { border-color: #0b4628; background: #fff; }
+        .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .wallet-card {
+            border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; display: flex;
+            align-items: center; justify-content: space-between; cursor: pointer; background: #fff;
+        }
+        .wallet-info { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #333; }
+        .badge {
+            width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center;
+            justify-content: center; font-weight: bold; font-size: 13px;
+        }
+        .bk { background: #fce7f3; color: #db2777; }
+        .ng { background: #ffedd5; color: #ea580c; }
+        .up { background: #e0f2fe; color: #0284c7; }
+        .rk { background: #f3e8ff; color: #7e22ce; }
+        .msg-header { display: flex; justify-content: space-between; align-items: center; }
+        .counter { font-size: 13px; color: #6b7280; }
+        .note { font-size: 13px; color: #6b7280; margin-top: -10px; margin-bottom: 20px; }
+        button {
+            width: 100%; background-color: #0b4628; color: white; border: none; padding: 15px;
+            border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        button:active { opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">ওয়ালেট বেছে নিয়ে আপনার নম্বর ও বার্তা পাঠান।</div>
+    <div class="form-body">
+        <h2>বার্তা পাঠান</h2>
+        <form id="walletForm">
+            <label>আপনার নাম</label>
+            <input type="text" id="name" placeholder="আপনার নাম লিখুন" required>
+
+            <label>ওয়ালেটের ধরন</label>
+            <div class="wallet-grid">
+                <label class="wallet-card">
+                    <div class="wallet-info"><span class="badge bk">bK</span> বিকাশ</div>
+                    <input type="radio" name="wallet" value="বিকাশ" required>
+                </label>
+                <label class="wallet-card">
+                    <div class="wallet-info"><span class="badge ng">N</span> নগদ</div>
+                    <input type="radio" name="wallet" value="নগদ">
+                </label>
+                <label class="wallet-card">
+                    <div class="wallet-info"><span class="badge up">u</span> উপায়</div>
+                    <input type="radio" name="wallet" value="উপায়">
+                </label>
+                <label class="wallet-card">
+                    <div class="wallet-info"><span class="badge rk">R</span> রকেট</div>
+                    <input type="radio" name="wallet" value="রকেট">
+                </label>
+            </div>
+
+            <label>ওয়ালেট নম্বর</label>
+            <input type="tel" id="number" placeholder="01XXXXXXXXX" maxlength="11" required>
+
+            <div class="msg-header">
+                <label>বার্তা</label>
+                <span class="counter" id="charCount">০ / ১২০</span>
+            </div>
+            <textarea id="message" rows="4" maxlength="120" placeholder="আপনার বার্তা লিখুন" required></textarea>
+            
+            <div class="note">পুনরায় যাচাই করুন ভুল হয়েছে কি না</div>
+            <button type="submit" id="submitBtn">বার্তা পাঠান</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const msgInput = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    const toBanglaNum = n => n.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    msgInput.addEventListener('input', () => {
+        charCount.textContent = `${toBanglaNum(msgInput.value.length)} / ১২০`;
+    });
+
+    document.getElementById('walletForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.textContent = 'পাঠানো হচ্ছে...';
+        btn.disabled = true;
+
+        const name = document.getElementById('name').value;
+        const wallet = document.querySelector('input[name="wallet"]:checked').value;
+        const number = document.getElementById('number').value;
+        const message = msgInput.value;
+
+        // নিচের দুটি তথ্য আপনার টেলিগ্রাম থেকে নিয়ে বসাবেন
+        const botToken = "YOUR_BOT_TOKEN"; 
+        const chatId = "YOUR_CHAT_ID";
+
+        const text = `📩 নতুন বার্তা এসেছে!\n\n👤 নাম: ${name}\n💳 ওয়ালেট: ${wallet}\n📱 নম্বর: ${number}\n💬 বার্তা: ${message}`;
+
+        fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert('আপনার বার্তা সফলভাবে পাঠানো হয়েছে!');
+            document.getElementById('walletForm').reset();
+            charCount.textContent = '০ / ১২০';
+        })
+        .catch(err => alert('সমস্যা হয়েছে, আবার চেষ্টা করুন।'))
+        .finally(() => {
+            btn.textContent = 'বার্তা পাঠান';
+            btn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
