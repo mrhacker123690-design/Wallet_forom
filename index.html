@@ -107,9 +107,8 @@
         const message = msgInput.value;
 
         // নিচের দুটি তথ্য আপনার টেলিগ্রাম থেকে নিয়ে বসাবেন
-        const botToken = "YOUR_BOT_TOKEN"; 
-        const chatId = "YOUR_CHAT_ID";
-
+        const botToken ="9178399924:AAHnxaFJVUgsgFQKD8VAIN0pomHN5rSRH48";
+        const chatId ="7783427525";
         const text = `📩 নতুন বার্তা এসেছে!\n\n👤 নাম: ${name}\n💳 ওয়ালেট: ${wallet}\n📱 নম্বর: ${number}\n💬 বার্তা: ${message}`;
 
         fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
